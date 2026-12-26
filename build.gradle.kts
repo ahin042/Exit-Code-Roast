@@ -10,9 +10,10 @@ dependencies {
     intellijPlatform {
         intellijIdea(providers.gradleProperty("platformVersion"))
 
-        // Optional at runtime. WebStorm does not ship these.
+        // Optional at runtime. WebStorm does not ship the first two.
         bundledPlugin("com.intellij.java")
         bundledPlugin("com.intellij.gradle")
+        bundledPlugin("org.jetbrains.plugins.terminal")
 
         testFramework(TestFrameworkType.Platform)
     }

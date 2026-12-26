@@ -4,7 +4,7 @@
     <vendor url="https://github.com/ahin042">ahin042</vendor>
 
     <description><![CDATA[
-        <p>Roasts you with a sarcastic notification whenever a run, build, or test fails. The roasts are written in Korean.</p>
+        <p>Roasts you with a sarcastic notification whenever a run, build, or test fails. The roasts come in Korean and English.</p>
         <ul>
             <li>Tells failed runs, builds, and tests apart, and shows a single notification for each failure.</li>
             <li>Notices errors in the console of a server that keeps running, such as HTTP 500 responses.</li>
@@ -12,18 +12,20 @@
             <li>Counts how many times in a row you have failed.</li>
             <li>Leaves you alone when you stop a process yourself.</li>
         </ul>
+        <p>It starts in Korean. Type <code>error in english</code> in the terminal of the IDE to switch to English, and <code>error in korea</code> to switch back.</p>
         <p>Console output is only checked in memory. It is never stored or sent anywhere.</p>
         <p>
             <a href="https://github.com/ahin042/Exit-Code-Roast">Source code</a> |
             <a href="https://github.com/ahin042/Exit-Code-Roast/issues">Issues</a>
         </p>
-        <p>실행, 빌드, 테스트가 실패할 때마다 비꼬는 알림을 띄웁니다. 순한맛은 없습니다.</p>
+        <p>실행, 빌드, 테스트가 실패할 때마다 비꼬는 알림을 띄웁니다. 순한맛은 없습니다. IDE 터미널에 <code>error in english</code>를 입력하면 영어로 바뀝니다.</p>
     ]]></description>
 
     <change-notes><![CDATA[
         <ul>
             <li>Notifications for failed runs, builds, and tests</li>
             <li>Notifications for errors in the console of a running server</li>
+            <li>Roasts in Korean and English</li>
         </ul>
     ]]></change-notes>
 
@@ -32,6 +34,7 @@
     <depends optional="true" config-file="exitcoderoast-testrunner.xml">intellij.testRunner.plugin</depends>
     <depends optional="true" config-file="exitcoderoast-java.xml">com.intellij.java</depends>
     <depends optional="true" config-file="exitcoderoast-gradle.xml">com.intellij.gradle</depends>
+    <depends optional="true" config-file="exitcoderoast-terminal.xml">org.jetbrains.plugins.terminal</depends>
 
     <extensions defaultExtensionNs="com.intellij">
         <notificationGroup id="Exit Code Roast" displayType="BALLOON"/>
