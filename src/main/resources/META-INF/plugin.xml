@@ -32,7 +32,7 @@
     <depends>com.intellij.modules.platform</depends>
     <!-- The test runner is a part of the platform until 2026.1 and a plugin of its own since 2026.2. -->
     <depends optional="true" config-file="exitcoderoast-testrunner.xml">intellij.testRunner.plugin</depends>
-    <depends optional="true" config-file="exitcoderoast-java.xml">com.intellij.java</depends>
+    <depends optional="true" config-file="exitcoderoast-java.xml">com.intellij.modules.java</depends>
     <depends optional="true" config-file="exitcoderoast-gradle.xml">com.intellij.gradle</depends>
     <depends optional="true" config-file="exitcoderoast-terminal.xml">org.jetbrains.plugins.terminal</depends>
 
