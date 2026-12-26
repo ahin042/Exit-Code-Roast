@@ -19,6 +19,8 @@
     <projectListeners>
         <listener class="com.ahin042.exitcoderoast.listener.RunFailureListener"
                   topic="com.intellij.execution.ExecutionListener"/>
+        <listener class="com.ahin042.exitcoderoast.console.ConsoleErrorWatcher"
+                  topic="com.intellij.execution.ExecutionListener"/>
         <listener class="com.ahin042.exitcoderoast.listener.TestFailureListener"
                   topic="com.intellij.execution.testframework.sm.runner.SMTRunnerEventsListener"/>
     </projectListeners>
