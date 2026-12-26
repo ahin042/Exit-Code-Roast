@@ -1,6 +1,7 @@
 package com.ahin042.exitcoderoast.action
 
 import com.ahin042.exitcoderoast.location.ErrorLocationParser
+import com.ahin042.exitcoderoast.message.Texts
 import com.intellij.execution.testframework.sm.runner.SMTestProxy
 import com.intellij.notification.Notification
 import com.intellij.notification.NotificationAction
@@ -17,7 +18,7 @@ import java.util.concurrent.Callable
 class ShowFailedTestAction private constructor(
     private val file: VirtualFile,
     private val open: (Project) -> OpenFileDescriptor,
-) : NotificationAction("실패한 테스트 보기") {
+) : NotificationAction(Texts.current.showFailedTest) {
     override fun actionPerformed(e: AnActionEvent, notification: Notification) {
         val project = e.project ?: return
         if (file.isValid) open(project).navigate(true)

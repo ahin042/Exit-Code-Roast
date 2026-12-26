@@ -1,6 +1,7 @@
 package com.ahin042.exitcoderoast.action
 
 import com.ahin042.exitcoderoast.location.ErrorLocation
+import com.ahin042.exitcoderoast.message.Texts
 import com.intellij.notification.Notification
 import com.intellij.notification.NotificationAction
 import com.intellij.openapi.actionSystem.AnActionEvent
@@ -21,9 +22,9 @@ class OpenErrorLocationAction(
     private val file: VirtualFile,
     private val line: Int,
     private val column: Int? = null,
-) : NotificationAction("오류 위치로 이동") {
+) : NotificationAction(Texts.current.openErrorLocation) {
     /** Text for the detail line of the notification. */
-    val description: String = "${file.name} · ${line}번째 줄"
+    val description: String = "${file.name} · ${Texts.current.line(line)}"
 
     override fun actionPerformed(e: AnActionEvent, notification: Notification) {
         val project = e.project ?: return
