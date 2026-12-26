@@ -3,6 +3,7 @@ package com.ahin042.exitcoderoast.listener
 import com.ahin042.exitcoderoast.action.ShowFailedTestAction
 import com.ahin042.exitcoderoast.message.Failure
 import com.ahin042.exitcoderoast.message.TestResult
+import com.ahin042.exitcoderoast.message.Texts
 import com.intellij.execution.testframework.sm.runner.SMTRunnerEventsAdapter
 import com.intellij.execution.testframework.sm.runner.SMTestProxy
 import com.intellij.openapi.application.ApplicationManager
@@ -38,7 +39,7 @@ class TestFailureListener(private val project: Project) : SMTRunnerEventsAdapter
     }
 }
 
-/** @property failedSuites names the classes or files of the failed tests, such as `UserServiceTest 외 1개` */
+/** @property failedSuites names the classes or files of the failed tests, such as `UserServiceTest and 1 more` */
 internal class TestSummary private constructor(val passed: Int, val failed: List<SMTestProxy>, val failedSuites: String) {
     companion object {
         fun of(root: SMTestProxy): TestSummary {
@@ -49,7 +50,7 @@ internal class TestSummary private constructor(val passed: Int, val failed: List
             return TestSummary(
                 passed = tests.count { !it.isSuite && it.wasLaunched() && it.isPassed },
                 failed = failed,
-                failedSuites = if (suites.size > 1) "${suites.first()} 외 ${suites.size - 1}개" else suites.firstOrNull().orEmpty(),
+                failedSuites = if (suites.size > 1) Texts.current.andMore(suites.first(), suites.size - 1) else suites.firstOrNull().orEmpty(),
             )
         }
 

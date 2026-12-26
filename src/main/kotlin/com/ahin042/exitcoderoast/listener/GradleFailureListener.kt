@@ -1,6 +1,7 @@
 package com.ahin042.exitcoderoast.listener
 
 import com.ahin042.exitcoderoast.message.Failure
+import com.ahin042.exitcoderoast.message.Texts
 import com.intellij.execution.process.ProcessOutputType
 import com.intellij.openapi.components.service
 import com.intellij.openapi.externalSystem.model.task.ExternalSystemTaskId
@@ -42,7 +43,7 @@ class GradleFailureListener : ExternalSystemTaskNotificationListener {
         val exitCode = EXIT_CODE.find(reason)?.groupValues?.get(1)
         val report = when {
             FAILED_TESTS in reason -> FailureReport(Failure.Test(result = null), task, output)
-            exitCode != null -> FailureReport(Failure.Run, "${programName(task)} · 종료 코드 $exitCode", output)
+            exitCode != null -> FailureReport(Failure.Run, "${programName(task)} · ${Texts.current.exitCode(exitCode)}", output)
             else -> FailureReport(Failure.Build, task, output)
         }
         project.service<FailureReporter>().reportFailure(report)

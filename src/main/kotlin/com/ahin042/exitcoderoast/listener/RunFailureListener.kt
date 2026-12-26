@@ -2,6 +2,7 @@ package com.ahin042.exitcoderoast.listener
 
 import com.ahin042.exitcoderoast.action.RerunAction
 import com.ahin042.exitcoderoast.message.Failure
+import com.ahin042.exitcoderoast.message.Texts
 import com.intellij.execution.ExecutionListener
 import com.intellij.execution.RunCanceledByUserException
 import com.intellij.execution.process.ProcessEvent
@@ -41,14 +42,14 @@ class RunFailureListener(private val project: Project) : ExecutionListener {
         when {
             StopDetector.wasStopped(handler) -> return
             exitCode == 0 -> reporter.reportSuccess(activityOf(env))
-            else -> reportFailure(env, "종료 코드 $exitCode", output)
+            else -> reportFailure(env, Texts.current.exitCode(exitCode.toString()), output)
         }
     }
 
     override fun processNotStarted(executorId: String, env: ExecutionEnvironment, cause: Throwable?) {
         // Without a cause a task before the launch failed or was canceled. Failed builds have their own listeners.
         if (cause == null || cause is CancellationException || cause is RunCanceledByUserException) return
-        reportFailure(env, "시작하지 못함", output = "")
+        reportFailure(env, Texts.current.notStarted, output = "")
     }
 
     private fun reportFailure(env: ExecutionEnvironment, reason: String, output: String) = reporter.reportFailure(
