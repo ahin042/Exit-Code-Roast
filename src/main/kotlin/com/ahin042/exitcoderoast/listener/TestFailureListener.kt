@@ -5,7 +5,6 @@ import com.ahin042.exitcoderoast.message.Failure
 import com.ahin042.exitcoderoast.message.TestResult
 import com.intellij.execution.testframework.sm.runner.SMTRunnerEventsAdapter
 import com.intellij.execution.testframework.sm.runner.SMTestProxy
-import com.intellij.execution.testframework.sm.runner.states.TestStateInfo.Magnitude
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.application.ModalityState
 import com.intellij.openapi.components.service
@@ -54,9 +53,9 @@ internal class TestSummary private constructor(val passed: Int, val failed: List
             )
         }
 
-        /** Unlike `isDefect`, this leaves out ignored tests. */
+        /** Ignored and interrupted tests count as defects, too. */
         private val SMTestProxy.hasFailed: Boolean
-            get() = magnitudeInfo == Magnitude.FAILED_INDEX || magnitudeInfo == Magnitude.ERROR_INDEX
+            get() = isDefect && !isIgnored && !wasTerminated()
 
         private fun suiteName(test: SMTestProxy, root: SMTestProxy): String {
             // java:test://com.example.UserServiceTest/findsUser

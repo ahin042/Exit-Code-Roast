@@ -35,6 +35,18 @@ class TestSummaryTest {
     }
 
     @Test
+    fun `interrupted tests neither pass nor fail`() {
+        val suite = suite("com.example.UserServiceTest")
+        test(suite, "saves") { setFinished() }
+        test(suite, "hangs") { setTerminated() }
+
+        val summary = TestSummary.of(root)
+
+        assertEquals(1, summary.passed)
+        assertEquals(emptyList<SMTestProxy>(), summary.failed)
+    }
+
+    @Test
     fun `names the first suite and how many others failed`() {
         for (name in listOf("com.example.UserServiceTest", "com.example.PostServiceTest", "com.example.TagServiceTest")) {
             test(suite(name), "works") { setTestFailed("boom", null, false) }
