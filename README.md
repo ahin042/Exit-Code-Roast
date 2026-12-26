@@ -1,97 +1,128 @@
-<div align="center">
-
-<img src="src/main/resources/META-INF/pluginIcon.svg" width="96" alt="">
-
 # Exit Code Roast
 
-**Your code failed. Your IDE has something to say about it.**<br>
-Sarcastic notifications for every failed run, build, and test. There is no mild version.
+English | [한국어](README.ko.md)
 
-![IntelliJ IDEA](https://img.shields.io/badge/IntelliJ%20IDEA-2025.3%2B-F0716B?logo=intellijidea&logoColor=white)
-![WebStorm](https://img.shields.io/badge/WebStorm-2025.3%2B-F0716B?logo=webstorm&logoColor=white)
-[![License](https://img.shields.io/badge/License-MIT-4B4D52)](LICENSE)
+Your code failed, and your IDE has something to say about it.
 
-**English** · [한국어](README.ko.md)
+![A failed run and the notification that roasts it](docs/images/hero-en.png)
 
-<img src="docs/images/hero-en.png" width="840" alt="An IDE shows the notification &quot;Run failed. It failed. Nobody is surprised.&quot;">
+Exit Code Roast is a plugin for IntelliJ IDEA and WebStorm that shows a sarcastic notification whenever a run, a build or a test fails. It also notices errors in the console of a server that keeps running.
 
-</div>
+- Works in IntelliJ IDEA and WebStorm 2025.3 and later.
+- Shows one notification per failure, and none when you stop a process yourself.
+- Speaks Korean and English.
+- There is no mild version.
 
-## What it notices
+## Notifications
 
-<table align="center">
+<table>
 <tr>
-<td><img src="docs/images/run-en.png" width="400" alt="Run failed"></td>
-<td><img src="docs/images/build-en.png" width="400" alt="Build failed, 3 in a row"></td>
+<td align="center"><img width="380" alt="Run failed notification" src="docs/images/run-en.png" /><br/>A process ends with an exit code other than 0</td>
+<td align="center"><img width="380" alt="Build failed notification, 3 in a row" src="docs/images/build-en.png" /><br/>A build fails</td>
 </tr>
 <tr>
-<td><img src="docs/images/test-en.png" width="400" alt="Tests failed"></td>
-<td><img src="docs/images/server-en.png" width="400" alt="Server error"></td>
+<td align="center"><img width="380" alt="Tests failed notification" src="docs/images/test-en.png" /><br/>Tests fail</td>
+<td align="center"><img width="380" alt="Server error notification" src="docs/images/server-en.png" /><br/>A running server prints an error</td>
 </tr>
 </table>
 
-| Situation | Buttons |
-|---|---|
-| 💥 A process ends with an exit code other than 0 | Go to error, run again |
-| 🔨 A build fails | Go to error, run again |
-| 🧪 Tests fail | Show the failed test, run again |
-| 🔥 A running server prints an error | Go to error, mute |
-
-- Buttons that cannot do anything are hidden.
-- From the 3rd failure in a row, the title shows the count. The first success after two or more failures gets its own roast.
+- From the 3rd failure in a row, the title shows the count. The 3rd, 5th and 10th get their own roasts.
+- The first success after two or more failures gets a roast, too.
 - A server that stays up for 30 seconds counts as a success.
-- Stopping a process yourself is not a failure.
 - npm scripts and Maven goals count as a test or a build if their name contains a word like `test` or `build`.
 
 ### Errors of a running server
 
-The plugin looks for `ERROR` log entries, exceptions, and the HTTP statuses 400 and 5xx in the console.
-It shows at most one such notification every 10 seconds, and they do not count as failures in a row.
-The mute button turns them off until you restart the IDE.
+The plugin looks for `ERROR` log entries, exceptions, and the HTTP statuses 400 and 5xx. It shows at most one of these notifications every 10 seconds, and they don't count as failures in a row.
 
-## Pick a language
+## Install
 
-The roasts are in Korean until you type this in the **terminal of the IDE**:
+The plugin isn't on JetBrains Marketplace yet, so you build it yourself. You need JDK 21.
+
+1. Build the plugin.
+
+   ```bash
+   ./gradlew buildPlugin
+   ```
+
+2. In your IDE, open `Settings > Plugins`, click the gear icon and choose `Install Plugin from Disk...`.
+3. Select the zip file in `build/distributions`.
+
+## Use
+
+There is nothing to set up. Fail at something, and use the buttons of the notification.
+
+| Button | Result |
+|---|---|
+| Go to error | Opens the line that failed |
+| Show failed test | Opens the test that failed |
+| Run again | Repeats the run, build or test |
+| Mute for now | Turns off server errors until you restart the IDE |
+
+Buttons that can't do anything are hidden.
+
+## Language
+
+Notifications are in Korean at first. To change the language, type this in the terminal of your IDE:
 
 ```bash
 error in english
 ```
 
-To switch back:
-
 ```bash
 error in korea
 ```
 
-The next notification already uses the new language, and the choice survives a restart.
-Terminal tabs that were open before the plugin was installed do not know the command, so open a new one.
-It does not work in WSL or in terminals outside the IDE.
+The change applies from the next notification and carries over IDE restarts.
 
-## Installation
+- If a terminal tab doesn't know the command, open a new one. Tabs from before the plugin was installed don't have it.
+- The command doesn't work in WSL or in terminals outside the IDE.
 
-Requires IntelliJ IDEA or WebStorm 2025.3 or later.
+## Edit the roasts
 
-1. Build the plugin ZIP as described below.
-2. In the IDE, open **Settings | Plugins**, click the gear icon, and choose **Install Plugin from Disk...**.
-3. Select the ZIP in `build/distributions/`.
+Every roast is one line in [`roasts`](src/main/resources/roasts) (Korean) or [`roasts/en`](src/main/resources/roasts/en) (English).
+
+```text
+[condition] roast
+[partial] {failed} of {total} failed. The other {passed} just haven't noticed yet.
+```
+
+Lines without a condition always apply. `{total}`, `{failed}` and `{passed}` are replaced with the test counts.
+
+| File | Conditions |
+|---|---|
+| `test.txt` | `partial` (two or more failed, some passed), `all` (all failed), `one` (only one failed), `passed` (at least one passed) |
+| `console.txt` | HTTP status, such as `500` |
+| `streak.txt` | Failures in a row, such as `3` |
+
+Rebuild the plugin to see your changes.
 
 ## Privacy
 
-Console output is only checked in memory. The plugin never stores it or sends it anywhere.
-The only thing it stores is the language you chose.
+The plugin collects no data and makes no network connections. Console output is only checked in memory and never stored. The only thing it saves is the language you chose.
 
 ## Development
 
-Requires JDK 21.
-
 | Command | What it does |
 |---|---|
-| `./gradlew build` | Compiles the plugin and runs the tests |
-| `./gradlew buildPlugin` | Creates the plugin ZIP in `build/distributions/` |
-| `./gradlew runIde` | Opens a separate IDE with the plugin |
-| `./gradlew verifyPlugin` | Checks compatibility with the IDEs listed in `gradle.properties` |
+| `./gradlew runIde` | Starts an IDE with the plugin installed |
+| `./gradlew build` | Builds and runs the tests |
+| `./gradlew verifyPlugin` | Checks compatibility with IntelliJ IDEA 2025.3.4 |
 
-The roasts are in [`src/main/resources/roasts`](src/main/resources/roasts), one per line. The English ones are in [`en`](src/main/resources/roasts/en).
+GitHub Actions also checks WebStorm and the versions up to 2026.3.2.
+
+The code is in `src/main/kotlin/com/ahin042/exitcoderoast`.
+
+| Folder | Contents |
+|---|---|
+| `listener` | Detects failed runs, builds and tests, and merges duplicates |
+| `console` | Finds errors in the console of a running server |
+| `location` | Finds the file and line in the output |
+| `message` | Roasts, texts and languages |
+| `streak` | Counts failures in a row |
+| `notify` | The notification |
+| `action` | The buttons of the notification |
+| `terminal` | The `error` command |
 
 ## License
 
