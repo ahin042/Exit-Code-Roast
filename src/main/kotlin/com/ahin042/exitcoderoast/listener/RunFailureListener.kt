@@ -65,36 +65,37 @@ class RunFailureListener(private val project: Project) : ExecutionListener {
         ),
     )
 
-    private fun activityOf(env: ExecutionEnvironment): Activity {
-        val profile = env.runProfile
-        return when {
-            profile is ExternalSystemRunConfiguration ->
-                if (profile.settings.taskNames.any(RUN_TASK::containsMatchIn)) Activity.RUN else Activity.BUILD
-            env.contentToReuse?.executionConsole is SMTRunnerConsoleView -> Activity.TEST
-            else -> activityOf(profile.name)
-        }
-    }
-
-    /** npm scripts and Maven goals are told apart by their name, such as `build:prod` or `app [clean,install]`. */
-    private fun activityOf(name: String): Activity {
-        if (FILE_NAME.containsMatchIn(name)) return Activity.RUN
-        val words = name.substringAfterLast('[').split(NOT_A_LETTER)
-        return when {
-            words.any { it in TEST_WORDS } -> Activity.TEST
-            words.any { it in BUILD_WORDS } -> Activity.BUILD
-            else -> Activity.RUN
-        }
-    }
-
     private companion object {
         val SERVER_IS_UP_AFTER = 30.seconds
+    }
+}
 
-        /** `run`, `bootRun`, `quarkusDev` or the `:com.example.App.main()` that the IDE creates to run a class. */
-        val RUN_TASK = Regex("""(?:^|:)run$|Run$|Dev$|\.main\(\)$""")
-        val FILE_NAME = Regex("""\.[a-z]{2,4}$""")
-        val NOT_A_LETTER = Regex("""[^A-Za-z]+""")
-        val TEST_WORDS = setOf("test", "tests")
-        val BUILD_WORDS = setOf("build", "compile", "package", "verify", "install", "lint")
+/** `run`, `bootRun`, `quarkusDev` or the `:com.example.App.main()` that the IDE creates to run a class. */
+private val RUN_TASK = Regex("""(?:^|:)run$|Run$|Dev$|\.main\(\)$""")
+private val FILE_NAME = Regex("""\.[a-z]{2,4}$""")
+private val NOT_A_LETTER = Regex("""[^A-Za-z]+""")
+private val TEST_WORDS = setOf("test", "tests")
+private val BUILD_WORDS = setOf("build", "compile", "package", "verify", "install", "lint")
+
+/** Tells what kind of process [env] starts. Tests are only recognized once the process has been started. */
+internal fun activityOf(env: ExecutionEnvironment): Activity {
+    val profile = env.runProfile
+    return when {
+        profile is ExternalSystemRunConfiguration ->
+            if (profile.settings.taskNames.any(RUN_TASK::containsMatchIn)) Activity.RUN else Activity.BUILD
+        env.contentToReuse?.executionConsole is SMTRunnerConsoleView -> Activity.TEST
+        else -> activityOf(profile.name)
+    }
+}
+
+/** npm scripts and Maven goals are told apart by their name, such as `build:prod` or `app [clean,install]`. */
+private fun activityOf(name: String): Activity {
+    if (FILE_NAME.containsMatchIn(name)) return Activity.RUN
+    val words = name.substringAfterLast('[').split(NOT_A_LETTER)
+    return when {
+        words.any { it in TEST_WORDS } -> Activity.TEST
+        words.any { it in BUILD_WORDS } -> Activity.BUILD
+        else -> Activity.RUN
     }
 }
 
