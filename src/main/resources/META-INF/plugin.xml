@@ -1,0 +1,12 @@
+<idea-plugin>
+    <id>com.ahin042.exitcoderoast</id>
+    <name>Exit Code Roast</name>
+    <vendor>ahin042</vendor>
+
+    <description><![CDATA[
+        <p>Shows a sarcastic notification whenever a run, build, or test fails.</p>
+        <p>The roasts are written in Korean.</p>
+    ]]></description>
+
+    <depends>com.intellij.modules.platform</depends>
+</idea-plugin>
