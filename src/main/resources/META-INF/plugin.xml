@@ -9,6 +9,8 @@
     ]]></description>
 
     <depends>com.intellij.modules.platform</depends>
+    <depends optional="true" config-file="exitcoderoast-java.xml">com.intellij.java</depends>
+    <depends optional="true" config-file="exitcoderoast-gradle.xml">com.intellij.gradle</depends>
 
     <extensions defaultExtensionNs="com.intellij">
         <notificationGroup id="Exit Code Roast" displayType="BALLOON"/>
@@ -17,5 +19,7 @@
     <projectListeners>
         <listener class="com.ahin042.exitcoderoast.listener.RunFailureListener"
                   topic="com.intellij.execution.ExecutionListener"/>
+        <listener class="com.ahin042.exitcoderoast.listener.TestFailureListener"
+                  topic="com.intellij.execution.testframework.sm.runner.SMTRunnerEventsListener"/>
     </projectListeners>
 </idea-plugin>
