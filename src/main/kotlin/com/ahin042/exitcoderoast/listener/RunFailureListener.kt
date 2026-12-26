@@ -9,10 +9,13 @@ import com.intellij.execution.process.ProcessHandler
 import com.intellij.execution.process.ProcessListener
 import com.intellij.execution.process.ProcessOutputTypes
 import com.intellij.execution.runners.ExecutionEnvironment
+import com.intellij.execution.testframework.sm.runner.ui.SMTRunnerConsoleView
 import com.intellij.openapi.components.service
+import com.intellij.openapi.externalSystem.service.execution.ExternalSystemRunConfiguration
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.Key
 import java.util.concurrent.CancellationException
+import kotlin.time.Duration.Companion.seconds
 
 /** Reports processes that end with an exit code other than 0. */
 class RunFailureListener(private val project: Project) : ExecutionListener {
@@ -20,8 +23,15 @@ class RunFailureListener(private val project: Project) : ExecutionListener {
 
     override fun processStarting(executorId: String, env: ExecutionEnvironment, handler: ProcessHandler) = OutputTail.attach(handler)
 
-    // Some processes are started before the IDE gets to call processStarting.
-    override fun processStarted(executorId: String, env: ExecutionEnvironment, handler: ProcessHandler) = OutputTail.attach(handler)
+    override fun processStarted(executorId: String, env: ExecutionEnvironment, handler: ProcessHandler) {
+        // Some processes are started before the IDE gets to call processStarting.
+        OutputTail.attach(handler)
+        // A server does not end on its own, so there is no exit code that tells that it started well.
+        // Long builds and tests do not count.
+        reporter.reportSuccessAfter(SERVER_IS_UP_AFTER, Activity.RUN) {
+            !handler.isProcessTerminating && !handler.isProcessTerminated && activityOf(env) == Activity.RUN
+        }
+    }
 
     override fun processTerminating(executorId: String, env: ExecutionEnvironment, handler: ProcessHandler) =
         StopDetector.processTerminating(handler)
@@ -30,7 +40,7 @@ class RunFailureListener(private val project: Project) : ExecutionListener {
         val output = OutputTail.detach(handler)
         when {
             StopDetector.wasStopped(handler) -> return
-            exitCode == 0 -> reporter.reportSuccess(Activity.RUN)
+            exitCode == 0 -> reporter.reportSuccess(activityOf(env))
             else -> reportFailure(env, "종료 코드 $exitCode", output)
         }
     }
@@ -43,27 +53,67 @@ class RunFailureListener(private val project: Project) : ExecutionListener {
 
     private fun reportFailure(env: ExecutionEnvironment, reason: String, output: String) = reporter.reportFailure(
         FailureReport(
-            failure = Failure.Run,
-            detail = "${env.runProfile.name} · $reason",
+            failure = when (activityOf(env)) {
+                Activity.RUN -> Failure.Run
+                Activity.BUILD -> Failure.Build
+                Activity.TEST -> Failure.Test(result = null)
+            },
+            // The exit code of a Gradle run is always 1. GradleFailureListener knows the one of the program.
+            detail = if (env.runProfile is ExternalSystemRunConfiguration) null else "${env.runProfile.name} · $reason",
             output = output,
             secondaryAction = RerunAction(env),
         ),
     )
+
+    private fun activityOf(env: ExecutionEnvironment): Activity {
+        val profile = env.runProfile
+        return when {
+            profile is ExternalSystemRunConfiguration ->
+                if (profile.settings.taskNames.any(RUN_TASK::containsMatchIn)) Activity.RUN else Activity.BUILD
+            env.contentToReuse?.executionConsole is SMTRunnerConsoleView -> Activity.TEST
+            else -> activityOf(profile.name)
+        }
+    }
+
+    /** npm scripts and Maven goals are told apart by their name, such as `build:prod` or `app [clean,install]`. */
+    private fun activityOf(name: String): Activity {
+        if (FILE_NAME.containsMatchIn(name)) return Activity.RUN
+        val words = name.substringAfterLast('[').split(NOT_A_LETTER)
+        return when {
+            words.any { it in TEST_WORDS } -> Activity.TEST
+            words.any { it in BUILD_WORDS } -> Activity.BUILD
+            else -> Activity.RUN
+        }
+    }
+
+    private companion object {
+        val SERVER_IS_UP_AFTER = 30.seconds
+
+        /** `run`, `bootRun`, `quarkusDev` or the `:com.example.App.main()` that the IDE creates to run a class. */
+        val RUN_TASK = Regex("""(?:^|:)run$|Run$|Dev$|\.main\(\)$""")
+        val FILE_NAME = Regex("""\.[a-z]{2,4}$""")
+        val NOT_A_LETTER = Regex("""[^A-Za-z]+""")
+        val TEST_WORDS = setOf("test", "tests")
+        val BUILD_WORDS = setOf("build", "compile", "package", "verify", "install", "lint")
+    }
 }
 
-/** Keeps the end of the output in memory until the process ends. */
-private class OutputTail : ProcessListener {
+/** Keeps the end of some output in memory. */
+internal class OutputTail : ProcessListener {
     private val text = StringBuilder()
 
-    override fun onTextAvailable(event: ProcessEvent, outputType: Key<*>) {
-        if (outputType == ProcessOutputTypes.SYSTEM) return
+    fun append(chunk: String) {
         synchronized(text) {
-            text.append(event.text)
+            text.append(chunk)
             if (text.length > 2 * MAX_LENGTH) text.delete(0, text.length - MAX_LENGTH)
         }
     }
 
-    private fun content(): String = synchronized(text) { text.takeLast(MAX_LENGTH).toString() }
+    fun content(): String = synchronized(text) { text.takeLast(MAX_LENGTH).toString() }
+
+    override fun onTextAvailable(event: ProcessEvent, outputType: Key<*>) {
+        if (outputType != ProcessOutputTypes.SYSTEM) append(event.text)
+    }
 
     companion object {
         private const val MAX_LENGTH = 64 * 1024
