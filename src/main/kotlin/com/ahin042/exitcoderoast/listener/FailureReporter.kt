@@ -148,8 +148,9 @@ private class BalloonAnnouncer(private val project: Project) : Announcer {
                 OpenErrorLocationAction.create(project, ErrorLocationParser.parse(report.output))
         }
         val details = listOf(report.detail, open?.description)
-        // The file and line say the most about a broken build. Elsewhere they only complete the picture.
-        val detail = (if (report.failure == Failure.Build) details.reversed() else details).firstNotNullOfOrNull { it }
+        // The file and line say the most about broken builds and server errors. Elsewhere they only complete the picture.
+        val locationFirst = report.failure == Failure.Build || report.failure is Failure.Console
+        val detail = (if (locationFirst) details.reversed() else details).firstNotNullOfOrNull { it }
         val actions = listOfNotNull(primary ?: open, report.secondaryAction)
         RoastNotifier.notifyFailure(project, report.failure, streak, roast, detail, actions)
     }
