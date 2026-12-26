@@ -18,7 +18,7 @@ sealed interface Failure {
 
 /** Chooses roasts and never returns the same one twice in a row. */
 class RoastPicker(
-    private val load: (RoastCategory) -> List<Roast> = RoastLoader()::load,
+    private val load: (RoastCategory) -> List<Roast> = RoastLoader().let { loader -> { loader.load(it) } },
     private val random: Random = Random.Default,
     private val now: () -> LocalTime = LocalTime::now,
 ) {

@@ -7,13 +7,14 @@ data class Roast(val text: String, val condition: String? = null)
 
 /** Reads roast files from the plugin resources. Each file is read once. */
 class RoastLoader {
-    private val cache = ConcurrentHashMap<RoastCategory, List<Roast>>()
+    private val cache = ConcurrentHashMap<String, List<Roast>>()
 
-    fun load(category: RoastCategory): List<Roast> = cache.computeIfAbsent(category, ::read)
+    fun load(category: RoastCategory, language: Language = Language.current): List<Roast> =
+        cache.computeIfAbsent(category.resourcePath(language), ::read)
 
-    private fun read(category: RoastCategory): List<Roast> {
-        val stream = checkNotNull(RoastLoader::class.java.getResourceAsStream(category.resourcePath)) {
-            "Missing roast file: ${category.resourcePath}"
+    private fun read(resourcePath: String): List<Roast> {
+        val stream = checkNotNull(RoastLoader::class.java.getResourceAsStream(resourcePath)) {
+            "Missing roast file: $resourcePath"
         }
         return stream.bufferedReader(Charsets.UTF_8).useLines { parse(it) }
     }

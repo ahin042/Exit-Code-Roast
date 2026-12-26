@@ -1,6 +1,6 @@
 package com.ahin042.exitcoderoast.message
 
-enum class RoastCategory(fileName: String) {
+enum class RoastCategory(private val fileName: String) {
     RUN("run.txt"),
     BUILD("build.txt"),
     TEST("test.txt"),
@@ -10,5 +10,8 @@ enum class RoastCategory(fileName: String) {
     NIGHT("night.txt"),
     SUCCESS("success.txt");
 
-    val resourcePath: String = "/roasts/$fileName"
+    fun resourcePath(language: Language): String = when (language) {
+        Language.KOREAN -> "/roasts/$fileName"
+        Language.ENGLISH -> "/roasts/en/$fileName"
+    }
 }
