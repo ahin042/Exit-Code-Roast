@@ -1,6 +1,7 @@
 package com.ahin042.exitcoderoast.notify
 
 import com.ahin042.exitcoderoast.message.Failure
+import com.ahin042.exitcoderoast.message.Texts
 import com.intellij.notification.Notification
 import com.intellij.notification.NotificationType
 import com.intellij.notification.impl.NotificationFullContent
@@ -29,17 +30,18 @@ object RoastNotifier {
     }
 
     fun notifySuccess(project: Project, roast: String) {
-        RoastNotification("성공", content(roast, null), NotificationType.INFORMATION).notify(project)
+        RoastNotification(Texts.current.success, content(roast, null), NotificationType.INFORMATION).notify(project)
     }
 
     private fun failureTitle(failure: Failure, streak: Int): String {
+        val texts = Texts.current
         val title = when (failure) {
-            Failure.Run -> "서버 실행 실패"
-            Failure.Build -> "빌드 실패"
-            is Failure.Test -> "테스트 실패"
-            is Failure.Console -> return "서버 오류 발생"
+            Failure.Run -> texts.runFailed
+            Failure.Build -> texts.buildFailed
+            is Failure.Test -> texts.testsFailed
+            is Failure.Console -> return texts.serverError
         }
-        return if (streak >= MIN_STREAK_IN_TITLE) "$title · ${streak}연속" else title
+        return if (streak >= MIN_STREAK_IN_TITLE) texts.inARow(title, streak) else title
     }
 
     /** Notification content is HTML, so the text has to be escaped. */
