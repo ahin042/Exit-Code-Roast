@@ -1,0 +1,17 @@
+#!/bin/sh
+# Sets the language of the Exit Code Roast notifications: error in english, error in korea
+
+file="$(dirname "$0")/../language"
+
+case "$(echo "$*" | tr '[:upper:]' '[:lower:]')" in
+    "in english")
+        echo en > "$file" && echo "Fine. From now on you fail in English."
+        ;;
+    "in korea" | "in korean")
+        echo ko > "$file" && echo "알겠습니다. 이제 한국어로 실패하세요."
+        ;;
+    *)
+        echo "Usage: error in english | error in korea" >&2
+        exit 2
+        ;;
+esac
