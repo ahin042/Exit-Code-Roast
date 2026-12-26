@@ -9,4 +9,8 @@
     ]]></description>
 
     <depends>com.intellij.modules.platform</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <notificationGroup id="Exit Code Roast" displayType="BALLOON"/>
+    </extensions>
 </idea-plugin>
