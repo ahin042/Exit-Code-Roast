@@ -1,0 +1,6 @@
+<idea-plugin>
+    <projectListeners>
+        <listener class="com.ahin042.exitcoderoast.listener.BuildFailureListener"
+                  topic="com.intellij.openapi.compiler.CompilationStatusListener"/>
+    </projectListeners>
+</idea-plugin>
