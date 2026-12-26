@@ -1,14 +1,35 @@
-<idea-plugin>
+<idea-plugin url="https://github.com/ahin042/Exit-Code-Roast">
     <id>com.ahin042.exitcoderoast</id>
     <name>Exit Code Roast</name>
-    <vendor>ahin042</vendor>
+    <vendor url="https://github.com/ahin042">ahin042</vendor>
 
     <description><![CDATA[
-        <p>Shows a sarcastic notification whenever a run, build, or test fails.</p>
-        <p>The roasts are written in Korean.</p>
+        <p>Roasts you with a sarcastic notification whenever a run, build, or test fails. The roasts are written in Korean.</p>
+        <ul>
+            <li>Tells failed runs, builds, and tests apart, and shows a single notification for each failure.</li>
+            <li>Notices errors in the console of a server that keeps running, such as HTTP 500 responses.</li>
+            <li>Opens the source line that failed, or runs it again, right from the notification.</li>
+            <li>Counts how many times in a row you have failed.</li>
+            <li>Leaves you alone when you stop a process yourself.</li>
+        </ul>
+        <p>Console output is only checked in memory. It is never stored or sent anywhere.</p>
+        <p>
+            <a href="https://github.com/ahin042/Exit-Code-Roast">Source code</a> |
+            <a href="https://github.com/ahin042/Exit-Code-Roast/issues">Issues</a>
+        </p>
+        <p>실행, 빌드, 테스트가 실패할 때마다 비꼬는 알림을 띄웁니다. 순한맛은 없습니다.</p>
     ]]></description>
 
+    <change-notes><![CDATA[
+        <ul>
+            <li>Notifications for failed runs, builds, and tests</li>
+            <li>Notifications for errors in the console of a running server</li>
+        </ul>
+    ]]></change-notes>
+
     <depends>com.intellij.modules.platform</depends>
+    <!-- The test runner is a part of the platform until 2026.1 and a plugin of its own since 2026.2. -->
+    <depends optional="true" config-file="exitcoderoast-testrunner.xml">intellij.testRunner.plugin</depends>
     <depends optional="true" config-file="exitcoderoast-java.xml">com.intellij.java</depends>
     <depends optional="true" config-file="exitcoderoast-gradle.xml">com.intellij.gradle</depends>
 
