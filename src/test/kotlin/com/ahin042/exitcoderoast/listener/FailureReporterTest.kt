@@ -12,6 +12,7 @@ import kotlinx.coroutines.cancel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 import org.junit.Test
+import kotlin.time.Duration.Companion.ZERO
 
 class FailureReporterTest {
     private data class Shown(val failure: Failure?, val streak: Int)
@@ -69,6 +70,37 @@ class FailureReporterTest {
         assertEquals("UserServiceTest", report.detail)
         assertEquals("build output", report.output)
         assertSame(rerun, report.secondaryAction)
+    }
+
+    @Test
+    fun `prefers the test report that knows the counts`() {
+        fail(Failure.Test(null), test, Failure.Test(null))
+
+        assertEquals(listOf(Shown(test, 1)), shown)
+    }
+
+    @Test
+    fun `takes the detail from another report about the same activity only`() {
+        reporter.reportFailure(FailureReport(Failure.Run))
+        reporter.reportFailure(FailureReport(Failure.Run, "DemoApplication · 종료 코드 42"))
+        settle()
+        reporter.reportFailure(FailureReport(Failure.Build))
+        reporter.reportFailure(FailureReport(Failure.Run, "DemoApplication · 종료 코드 1"))
+        settle()
+
+        assertEquals(listOf("DemoApplication · 종료 코드 42", null), reports.map { it.detail })
+    }
+
+    @Test
+    fun `a server that stays up counts as a success`() {
+        repeat(2) { fail(Failure.Run) }
+        reporter.reportSuccessAfter(ZERO, Activity.RUN) { false }
+        settle()
+        assertEquals(2, shown.size)
+
+        reporter.reportSuccessAfter(ZERO, Activity.RUN) { true }
+        settle()
+        assertEquals(success, shown.last())
     }
 
     @Test

@@ -15,6 +15,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
 /** What the user started. Later entries win when one failure is detected in several ways. */
@@ -25,13 +26,14 @@ enum class Activity { RUN, BUILD, TEST }
  *
  * @property detail describes the failure when a source location is not available or not enough
  * @property output text to search for the source location; it is dropped after that
- * @property primaryAction replaces the button that opens the source location
+ * @property findPrimaryAction looks for a better first button than the one that opens the source location.
+ *   It runs on a background thread.
  */
 class FailureReport(
     val failure: Failure,
     val detail: String? = null,
     val output: String = "",
-    val primaryAction: AnAction? = null,
+    val findPrimaryAction: (() -> AnAction?)? = null,
     val secondaryAction: AnAction? = null,
 )
 
@@ -76,6 +78,14 @@ class FailureReporter internal constructor(
 
     fun reportSuccess(activity: Activity) = collect { successes += activity }
 
+    /** Reports a success after [wait] if [isSuccess] still holds by then. */
+    fun reportSuccessAfter(wait: Duration, activity: Activity, isSuccess: () -> Boolean) {
+        scope.launch {
+            delay(wait)
+            if (isSuccess()) reportSuccess(activity)
+        }
+    }
+
     private fun collect(add: () -> Unit) = synchronized(lock) {
         add()
         pending?.cancel()
@@ -108,16 +118,20 @@ class FailureReporter internal constructor(
     private fun endsStreak(success: Activity) = success != Activity.BUILD || lastFailure == Activity.BUILD
 
     private fun merge(reports: List<FailureReport>): FailureReport? {
-        val sorted = reports.sortedByDescending { it.failure.activity }
+        val sorted = reports.sortedWith(
+            compareByDescending<FailureReport> { it.failure.activity }.thenByDescending { it.hasTestCounts },
+        )
         val main = sorted.firstOrNull() ?: return null
         return FailureReport(
             failure = main.failure,
-            detail = main.detail,
+            detail = sorted.filter { it.failure.activity == main.failure.activity }.firstNotNullOfOrNull { it.detail },
             output = sorted.firstOrNull { it.output.isNotBlank() }?.output.orEmpty(),
-            primaryAction = main.primaryAction,
+            findPrimaryAction = main.findPrimaryAction,
             secondaryAction = sorted.firstNotNullOfOrNull { it.secondaryAction },
         )
     }
+
+    private val FailureReport.hasTestCounts: Boolean get() = (failure as? Failure.Test)?.result != null
 
     private val Failure.activity: Activity
         get() = when (this) {
@@ -129,13 +143,14 @@ class FailureReporter internal constructor(
 
 private class BalloonAnnouncer(private val project: Project) : Announcer {
     override suspend fun failed(report: FailureReport, streak: Int, roast: String) {
-        val open = withContext(Dispatchers.IO) {
-            OpenErrorLocationAction.create(project, ErrorLocationParser.parse(report.output))
+        val (primary, open) = withContext(Dispatchers.IO) {
+            report.findPrimaryAction?.invoke() to
+                OpenErrorLocationAction.create(project, ErrorLocationParser.parse(report.output))
         }
         val details = listOf(report.detail, open?.description)
         // The file and line say the most about a broken build. Elsewhere they only complete the picture.
         val detail = (if (report.failure == Failure.Build) details.reversed() else details).firstNotNullOfOrNull { it }
-        val actions = listOfNotNull(report.primaryAction ?: open, report.secondaryAction)
+        val actions = listOfNotNull(primary ?: open, report.secondaryAction)
         RoastNotifier.notifyFailure(project, report.failure, streak, roast, detail, actions)
     }
 
