@@ -13,4 +13,9 @@
     <extensions defaultExtensionNs="com.intellij">
         <notificationGroup id="Exit Code Roast" displayType="BALLOON"/>
     </extensions>
+
+    <projectListeners>
+        <listener class="com.ahin042.exitcoderoast.listener.RunFailureListener"
+                  topic="com.intellij.execution.ExecutionListener"/>
+    </projectListeners>
 </idea-plugin>
