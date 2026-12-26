@@ -1,0 +1,3 @@
+[3] Did the code fix itself since the last click?
+[5] Developer sanity not found.
+[10] Take your hands off the keyboard and back away slowly.

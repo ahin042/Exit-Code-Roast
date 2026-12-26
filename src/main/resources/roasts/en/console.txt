@@ -1,0 +1,2 @@
+[500] Error 500. It says server, but it means you.
+[400] Bad request. Your choice to write this code, in particular.

@@ -1,0 +1,6 @@
+[partial] {failed} of {total} failed. The other {passed} just haven't noticed yet.
+[all] Everything failed. At least you are consistent.
+[one] Only one failed. Naturally, the one that matters most.
+[passed] The tests that passed just got lucky.
+Not the expected result. Well, I expected it.
+The tests are fine. It's the code that isn't.
