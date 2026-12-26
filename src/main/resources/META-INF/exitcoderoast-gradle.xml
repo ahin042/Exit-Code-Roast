@@ -1,0 +1,6 @@
+<idea-plugin>
+    <extensions defaultExtensionNs="com.intellij">
+        <externalSystemTaskNotificationListener
+                implementation="com.ahin042.exitcoderoast.listener.GradleFailureListener"/>
+    </extensions>
+</idea-plugin>
