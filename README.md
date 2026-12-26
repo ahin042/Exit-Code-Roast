@@ -1,23 +1,41 @@
+<div align="center">
+
+<img src="src/main/resources/META-INF/pluginIcon.svg" width="96" alt="">
+
 # Exit Code Roast
 
-[한국어](README.ko.md)
+**Your code failed. Your IDE has something to say about it.**<br>
+Sarcastic notifications for every failed run, build, and test. There is no mild version.
 
-A plugin for IntelliJ IDEA and WebStorm that roasts you with a sarcastic notification whenever a run, build, or test fails.
-The roasts are written in Korean. There is no mild version.
+![IntelliJ IDEA](https://img.shields.io/badge/IntelliJ%20IDEA-2025.3%2B-F0716B?logo=intellijidea&logoColor=white)
+![WebStorm](https://img.shields.io/badge/WebStorm-2025.3%2B-F0716B?logo=webstorm&logoColor=white)
+[![License](https://img.shields.io/badge/License-MIT-4B4D52)](LICENSE)
 
-> **빌드 실패 · 3연속**<br>
-> 코드를 안 고치고 다시 누르면 결과가 바뀌나요?<br>
-> UserService.java · 28번째 줄<br>
-> `오류 위치로 이동` `다시 실행`
+**English** · [한국어](README.ko.md)
+
+<img src="docs/images/hero-en.png" width="840" alt="An IDE shows the notification &quot;Run failed. It failed. Nobody is surprised.&quot;">
+
+</div>
 
 ## What it notices
 
-| Situation | Title | Buttons |
-|---|---|---|
-| A process ends with an exit code other than 0 | 서버 실행 실패 | Open the failed line, run again |
-| A build fails | 빌드 실패 | Open the failed line, run again |
-| Tests fail | 테스트 실패 | Show the failed test, run again |
-| A running server prints an error | 서버 오류 발생 | Open the failed line, mute |
+<table align="center">
+<tr>
+<td><img src="docs/images/run-en.png" width="400" alt="Run failed"></td>
+<td><img src="docs/images/build-en.png" width="400" alt="Build failed, 3 in a row"></td>
+</tr>
+<tr>
+<td><img src="docs/images/test-en.png" width="400" alt="Tests failed"></td>
+<td><img src="docs/images/server-en.png" width="400" alt="Server error"></td>
+</tr>
+</table>
+
+| Situation | Buttons |
+|---|---|
+| 💥 A process ends with an exit code other than 0 | Go to error, run again |
+| 🔨 A build fails | Go to error, run again |
+| 🧪 Tests fail | Show the failed test, run again |
+| 🔥 A running server prints an error | Go to error, mute |
 
 - Buttons that cannot do anything are hidden.
 - From the 3rd failure in a row, the title shows the count. The first success after two or more failures gets its own roast.
@@ -29,11 +47,25 @@ The roasts are written in Korean. There is no mild version.
 
 The plugin looks for `ERROR` log entries, exceptions, and the HTTP statuses 400 and 5xx in the console.
 It shows at most one such notification every 10 seconds, and they do not count as failures in a row.
-The mute button (`잠시 끄기`) turns them off until you restart the IDE.
+The mute button turns them off until you restart the IDE.
 
-## Privacy
+## Pick a language
 
-Console output is only checked in memory. The plugin never stores it or sends it anywhere.
+The roasts are in Korean until you type this in the **terminal of the IDE**:
+
+```bash
+error in english
+```
+
+To switch back:
+
+```bash
+error in korea
+```
+
+The next notification already uses the new language, and the choice survives a restart.
+Terminal tabs that were open before the plugin was installed do not know the command, so open a new one.
+It does not work in WSL or in terminals outside the IDE.
 
 ## Installation
 
@@ -42,6 +74,11 @@ Requires IntelliJ IDEA or WebStorm 2025.3 or later.
 1. Build the plugin ZIP as described below.
 2. In the IDE, open **Settings | Plugins**, click the gear icon, and choose **Install Plugin from Disk...**.
 3. Select the ZIP in `build/distributions/`.
+
+## Privacy
+
+Console output is only checked in memory. The plugin never stores it or sends it anywhere.
+The only thing it stores is the language you chose.
 
 ## Development
 
@@ -54,7 +91,7 @@ Requires JDK 21.
 | `./gradlew runIde` | Opens a separate IDE with the plugin |
 | `./gradlew verifyPlugin` | Checks compatibility with the IDEs listed in `gradle.properties` |
 
-The roasts are in [`src/main/resources/roasts`](src/main/resources/roasts), one per line.
+The roasts are in [`src/main/resources/roasts`](src/main/resources/roasts), one per line. The English ones are in [`en`](src/main/resources/roasts/en).
 
 ## License
 
