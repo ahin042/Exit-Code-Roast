@@ -39,4 +39,10 @@ intellijPlatform {
             sinceBuild = "253"
         }
     }
+
+    pluginVerification {
+        ides {
+            create(providers.gradleProperty("verificationIdes").map { it.split(',') })
+        }
+    }
 }
