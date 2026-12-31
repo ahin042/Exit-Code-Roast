@@ -1,8 +1,10 @@
 package com.ahin042.exitcoderoast.message
 
+import com.intellij.DynamicBundle
 import com.intellij.openapi.application.PathManager
 import java.io.IOException
 import java.nio.file.Path
+import java.util.Locale
 import kotlin.io.path.readText
 
 /** A language of the notifications. [code] is the content of the settings file. */
@@ -17,14 +19,15 @@ enum class Language(val code: String) {
         /** The `error` command writes the settings file at any time, so it is read for every notification. */
         val current: Language get() = read(settingsDirectory.resolve("language"))
 
-        /** Falls back to Korean when nobody has chosen a language yet. */
-        internal fun read(file: Path): Language {
+        /** Follows the language of the IDE when nobody has chosen a language yet. */
+        internal fun read(file: Path, ideLocale: Locale = DynamicBundle.getLocale()): Language {
+            val ideLanguage = if (ideLocale.language == KOREAN.code) KOREAN else ENGLISH
             val code = try {
                 file.readText().trim()
             } catch (_: IOException) {
-                return KOREAN
+                return ideLanguage
             }
-            return entries.find { it.code == code } ?: KOREAN
+            return entries.find { it.code == code } ?: ideLanguage
         }
     }
 }
