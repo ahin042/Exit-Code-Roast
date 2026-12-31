@@ -29,8 +29,8 @@ class RoastLoaderTest {
 
     @Test
     fun `reads Korean text as UTF-8`() {
-        assertEquals(listOf(Roast("퇴근 시간을 찾을 수 없습니다.")), loader.load(RoastCategory.NIGHT))
-        assertTrue(Roast("복사·붙여넣기를 했는데도 틀리는 건 일종의 재능입니다.") in loader.load(RoastCategory.BUILD))
+        assertEquals(listOf(Roast("퇴근 시간을 찾을 수 없습니다.")), loader.load(RoastCategory.NIGHT, Language.KOREAN))
+        assertTrue(Roast("복사·붙여넣기를 했는데도 틀리는 건 일종의 재능입니다.") in loader.load(RoastCategory.BUILD, Language.KOREAN))
     }
 
     @Test

@@ -6,6 +6,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import java.util.Locale
 import kotlin.io.path.writeText
 
 class LanguageTest {
@@ -23,10 +24,27 @@ class LanguageTest {
     }
 
     @Test
-    fun `falls back to Korean`() {
-        assertEquals(Language.KOREAN, Language.read(folder.root.toPath().resolve("missing")))
-        assertEquals(Language.KOREAN, read(""))
-        assertEquals(Language.KOREAN, read("fr"))
+    fun `the chosen language wins over the language of the IDE`() {
+        assertEquals(Language.ENGLISH, read("en", Locale.KOREAN))
+        assertEquals(Language.KOREAN, read("ko", Locale.ENGLISH))
+    }
+
+    @Test
+    fun `follows the language of the IDE when none is chosen`() {
+        val missing = folder.root.toPath().resolve("missing")
+
+        assertEquals(Language.KOREAN, Language.read(missing, Locale.KOREAN))
+        assertEquals(Language.KOREAN, Language.read(missing, Locale.KOREA))
+        assertEquals(Language.ENGLISH, Language.read(missing, Locale.ENGLISH))
+        assertEquals(Language.ENGLISH, Language.read(missing, Locale.JAPANESE))
+    }
+
+    @Test
+    fun `follows the language of the IDE when the choice is not valid`() {
+        for (content in listOf("", "fr")) {
+            assertEquals(Language.KOREAN, read(content, Locale.KOREAN))
+            assertEquals(Language.ENGLISH, read(content, Locale.ENGLISH))
+        }
     }
 
     @Test
@@ -65,9 +83,9 @@ class LanguageTest {
         assertFalse(hangul.containsMatchIn(english.exitCode("1") + english.andMore("UserServiceTest", 1)))
     }
 
-    private fun read(content: String): Language {
+    private fun read(content: String, ideLocale: Locale = Locale.ENGLISH): Language {
         val file = folder.newFile().toPath()
         file.writeText(content)
-        return Language.read(file)
+        return Language.read(file, ideLocale)
     }
 }

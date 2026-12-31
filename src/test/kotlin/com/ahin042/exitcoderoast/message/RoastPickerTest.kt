@@ -136,9 +136,11 @@ class RoastPickerTest {
         assertEquals(texts(RoastCategory.SUCCESS), List(50) { picker.pickSuccess() }.toSet())
     }
 
-    private fun picker(time: LocalTime) = RoastPicker(loader::load, random) { time }
+    private fun load(category: RoastCategory) = loader.load(category, Language.KOREAN)
 
-    private fun texts(category: RoastCategory) = loader.load(category).map { it.text }.toSet()
+    private fun picker(time: LocalTime) = RoastPicker(::load, random) { time }
+
+    private fun texts(category: RoastCategory) = load(category).map { it.text }.toSet()
 
     private fun allPicks(
         failure: Failure,

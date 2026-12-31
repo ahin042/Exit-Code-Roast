@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- Notifications follow the language of the IDE until you choose one: Korean if the IDE is in Korean, and English otherwise. If they have switched to English for you, type `error in korea` in the terminal of the IDE to switch back.
+
 ## 0.1.0 - 2026-12-27
 
 ### Added

@@ -1,5 +1,6 @@
 package com.ahin042.exitcoderoast.listener
 
+import com.ahin042.exitcoderoast.message.Texts
 import com.intellij.execution.testframework.sm.runner.SMTestProxy
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -52,7 +53,7 @@ class TestSummaryTest {
             test(suite(name), "works") { setTestFailed("boom", null, false) }
         }
 
-        assertEquals("UserServiceTest 외 2개", TestSummary.of(root).failedSuites)
+        assertEquals(Texts.current.andMore("UserServiceTest", 2), TestSummary.of(root).failedSuites)
     }
 
     @Test
