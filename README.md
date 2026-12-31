@@ -2,6 +2,8 @@
 
 English | [한국어](README.ko.md)
 
+[![Build](https://github.com/ahin042/Exit-Code-Roast/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/ahin042/Exit-Code-Roast/actions/workflows/build.yml)
+
 Your code failed, and your IDE has something to say about it.
 
 ![A failed run and the notification that roasts it](docs/images/hero-en.png)
