@@ -12,17 +12,18 @@
             <li>Counts how many times in a row you have failed.</li>
             <li>Leaves you alone when you stop a process yourself.</li>
         </ul>
-        <p>It starts in Korean. Type <code>error in english</code> in the terminal of the IDE to switch to English, and <code>error in korea</code> to switch back.</p>
+        <p>It speaks Korean if your IDE is in Korean, and English otherwise. Type <code>error in english</code> or <code>error in korea</code> in the terminal of the IDE to choose the language yourself.</p>
         <p>Console output is only checked in memory. It is never stored or sent anywhere.</p>
         <p>
             <a href="https://github.com/ahin042/Exit-Code-Roast">Source code</a> |
             <a href="https://github.com/ahin042/Exit-Code-Roast/issues">Issues</a>
         </p>
-        <p>실행, 빌드, 테스트가 실패할 때마다 비꼬는 알림을 띄웁니다. 순한맛은 없습니다. IDE 터미널에 <code>error in english</code>를 입력하면 영어로 바뀝니다.</p>
+        <p>실행, 빌드, 테스트가 실패할 때마다 비꼬는 알림을 띄웁니다. 순한맛은 없습니다. IDE가 한국어면 한국어로, 그 외 언어면 영어로 나옵니다. IDE 터미널에 <code>error in korea</code>나 <code>error in english</code>를 입력하면 직접 고를 수 있습니다.</p>
     ]]></description>
 
     <change-notes><![CDATA[
         <ul>
+            <li>Notifications now follow the language of the IDE until you choose one. If they have switched to English for you, type <code>error in korea</code> in the terminal of the IDE to switch back.</li>
             <li>Notifications for failed runs, builds, and tests</li>
             <li>Notifications for errors in the console of a running server</li>
             <li>Roasts in Korean and English</li>
