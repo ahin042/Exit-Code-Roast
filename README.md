@@ -63,7 +63,7 @@ Buttons that can't do anything are hidden.
 
 ## Language
 
-Notifications are in Korean at first. To change the language, type this in the terminal of your IDE:
+Notifications are in Korean if your IDE is in Korean, and in English otherwise. To choose the language yourself, type this in the terminal of your IDE:
 
 ```bash
 error in english
