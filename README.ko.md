@@ -2,6 +2,8 @@
 
 [English](README.md) | 한국어
 
+[![빌드 상태](https://github.com/ahin042/Exit-Code-Roast/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/ahin042/Exit-Code-Roast/actions/workflows/build.yml)
+
 코드가 실패하면 IDE가 한마디 합니다.
 
 ![실행이 실패하자 비꼬는 알림이 뜬 화면](docs/images/hero-ko.png)
